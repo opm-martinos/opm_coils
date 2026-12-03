@@ -193,8 +193,8 @@ class BiplanarCoil:
         The copper ounces per square feet.
     loops_ : loop
         The discretized current loop.
-    inductance : float
-        The coil self-inductance in uH.
+    inductance : str
+        The coil self-inductance with units.
     length : float
         The total length of the coil in m.
     resistance : float
@@ -260,6 +260,7 @@ class BiplanarCoil:
             print('mosek not available. Using bfieldtools default solver')
 
         self.coil_.s, prob = optimize_streamfunctions(**kwargs)
+        self.coil_.inductance  # precompute the self-inductance matrix
 
     def discretize(self, N_contours=40, trace_width=4., cu_oz=4.):
         """Discretize the solution into N_contours
@@ -278,6 +279,11 @@ class BiplanarCoil:
         self.loops_ = scalar_contour(self.coil_.mesh, self.coil_.s.vert,
                                      N_contours=N_contours)
         self.line_conductor_ = LineConductor(loops=self.loops_)
+
+        # Nloops is the number of contour levels
+        # (sets the current per turn), not len(self.loops_).
+        # One countour level may yield several loops.
+        self._inductance = self.coil_.s.coil_inductance(Nloops=N_contours)
 
     def predict(self, target_points):
         """Predict the field.
@@ -345,7 +351,7 @@ class BiplanarCoil:
                 hmg = homogeneity(self, target_field, target_points, target_type)
                 scores['homogeneity (%)'] = hmg
             elif metric == 'inductance':
-                scores['inductance (uH)'] = self.inductance
+                scores['inductance (uH)'] = self._inductance * 1e6
             elif metric == 'resistance':
                 scores['resistance (ohm)'] = self.resistance
             elif metric == 'length':
@@ -385,8 +391,8 @@ class BiplanarCoil:
 
     @property
     def inductance(self):
-        """The coil self-inductance"""
-        return self.coil_.s.coil_inductance(Nloops=len(self.loops_)) * 1e6
+        """The coil self-inductance with units."""
+        return f'{self._inductance * 1e6:.1f} uH'
 
     def plot_field_2D(self):
         fig, ax = plt.subplots(2, layout='constrained')
