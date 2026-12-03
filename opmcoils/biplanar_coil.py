@@ -346,7 +346,7 @@ class BiplanarCoil:
                 scores['efficiency (nT/mA)'] = ef
             elif metric == 'error':
                 err = error(self, target_field, target_points, target_type)
-                scores['error'] = ef
+                scores['error'] = err
             elif metric == 'homog':
                 hmg = homogeneity(self, target_field, target_points, target_type)
                 scores['homogeneity (%)'] = hmg
