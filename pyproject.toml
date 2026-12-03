@@ -54,6 +54,11 @@ full = ["opmcoils", "opmcoils[docs]", "mosek"]
 version = {attr = "opmcoils.__version__"}
 readme = {file = ["README.rst"]}
 
+[dependency-groups]
+dev = [
+    "ipython>=8.18.1",
+]
+
 [project.urls]
 Documentation = "http://opm-martinos.github.io/nulling_coils/"
 Repository = "https://github.com/opm-martinos/cmeg_coil_design/"
